@@ -2,6 +2,7 @@
 <!--
   Файл    : frontend/index.html
   Версия  : 1.15.0 (HTML_V=18)
+  Изменения 7.2.15: cache-bust ?v=7215 (config) — analytics/wrangler.toml, автодеплой Worker из GitHub; сайт без изменений.
   Изменения 7.2.14: cache-bust ?v=7214 (config) — только Worker статистики (браузер посетителя), сайт без изменений.
   Изменения 7.2.13: cache-bust ?v=7213 (config, main) — статистика: сайт отправляет maxTouchPoints (tp) для определения ОС.
   Изменения 7.2.12: cache-bust ?v=7212 (config, state, render, main) — при загрузке фото-слой + ночь, без Солнца/Луны и их координат; переключатель #chk-contours.
@@ -68,7 +69,7 @@
   <!-- 5. Модули карты — строго в этом порядке:
        config → state → astro → render → main
        Каждый следующий видит глобальные переменные предыдущего -->
-  <script src="/static/config.js?v=7214"></script>
+  <script src="/static/config.js?v=7215"></script>
   <script src="/static/projection.js?v=721"></script>
   <script src="/static/state.js?v=7212"></script>
   <script src="/static/astro.js?v=723"></script>

@@ -101,7 +101,7 @@
 
 'use strict';
 
-var VERSION = window.FEMAP_VERSION || '7.2.14';
+var VERSION = window.FEMAP_VERSION || '7.2.15';
 
 /* v6.9.0: «Фото-слой» (раньше «Вид из космоса») */
 /* v7.0.0: хвосты — яркие, без градиента */

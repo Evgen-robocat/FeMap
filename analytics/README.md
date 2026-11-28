@@ -35,6 +35,18 @@
 6. Адрес Worker'а смотри наверху его страницы, вида `https://femap-stats.ИМЯ.workers.dev`.
    Проверка: открой `…/health` — должно быть `ok`.
 
+## Автодеплой из GitHub (v7.2.15)
+Вместо ручной вставки кода в редактор Cloudflare Worker обновляется при `git push`.
+Файл `wrangler.toml` лежит рядом с `worker.js`.
+1. В `wrangler.toml` стоит `database_id` базы `femap-stats` (D1 → femap-stats; не секретный).
+2. Cloudflare → Workers & Pages → `femap-stats` → Settings → **Builds → Connect** →
+   GitHub → репозиторий, ветка `master`.
+3. **Root directory** — `analytics`; Deploy command — по умолчанию `npx wrangler deploy`.
+4. **Build watch paths** — `analytics/**` (чтобы сборка шла только при изменении Worker).
+5. Секреты `STATS_KEY` и `SALT` остаются в панели (Settings → Variables and Secrets);
+   привязка `DB` и `ALLOWED_ORIGIN` теперь описаны в `wrangler.toml`.
+Имя Worker в панели и `name` в `wrangler.toml` обязаны совпадать.
+
 ## Подключение к сайту
 В `frontend/static/config.js` впиши адрес (без слэша на конце):
 

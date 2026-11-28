@@ -1,0 +1,22 @@
+# Файл    : analytics/wrangler.toml
+# Версия  : 1.0.0 (v7.2.15)
+# Назначение: автодеплой Worker статистики из GitHub (Cloudflare Workers Builds).
+# Имя Worker ДОЛЖНО совпадать с именем в панели Cloudflare, иначе сборка упадёт.
+#
+# database_id — Database ID базы femap-stats из панели Cloudflare (D1). Он не секретный.
+# Секреты STATS_KEY и SALT здесь НЕ пишутся — они остаются в панели (Secret).
+
+name = "femap-stats"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "femap-stats"
+database_id = "9e503c0e-5e66-4671-90a5-11eb12ee7bc4"
+
+[vars]
+ALLOWED_ORIGIN = "https://femap.onrender.com"
+
+[observability]
+enabled = true
