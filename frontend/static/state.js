@@ -126,7 +126,8 @@ var state = {
 
   /* ── Линейка ───────────────────────────────────────────── */
   showRings: false, ringFillSun: true, ringFillMoon: true,   // v7.1.5 — круги видимости отдельно от наблюдателя
-  showSat: false, showSatNight: true, showSatClouds: false,   // v6.9.0 — вид из космоса
+  showSat: true, showSatNight: true, showSatClouds: false,   // v7.2.12: при загрузке — фото-слой с ночью и огнями, без облаков
+  showContours: null,   // v7.2.12: null = авто (берега и границы видны, когда фото-слой выключен), true/false — выбор пользователя   // v6.9.0 — вид из космоса
   showPhase: false, realVis: false,   // v7.1.3
   showSeasonMk: false, showTwilight: false,   // v7.1.1
   rulerSnapTrail: true,   // v7.2.4 — линейка магнитится к пересечениям хвостов с меридианами
@@ -143,11 +144,11 @@ var state = {
 
   /* ── Астрономия ────────────────────────────────────────── */
   astro: {
-    showSun:     true,    // v7.1.2: по умолчанию вкл.
+    showSun:     false,   // v7.2.12: при загрузке выключено (было вкл. с v7.1.2)
     showNight:   true,    // v7.1.2
-    showMoon:    true,    // v7.1.2
+    showMoon:    false,   // v7.2.12: при загрузке выключено
     showPlanets: false,
-    coordsOn: { Sun:true, Moon:true, Iss:true, Mercury:false, Venus:false, Mars:false,
+    coordsOn: { Sun:false, Moon:false, Iss:true, Mercury:false, Venus:false, Mars:false,
                 Jupiter:false, Saturn:false, Uranus:false, Neptune:false,
                 Shadow:false, Rahu:false, Ketu:false },  // v6.4.0 (+ v7.0.0)
     planetsOn: { Mercury:true, Venus:true, Mars:true, Jupiter:true,

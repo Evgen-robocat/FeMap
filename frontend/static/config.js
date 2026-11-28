@@ -101,7 +101,7 @@
 
 'use strict';
 
-var VERSION = window.FEMAP_VERSION || '7.2.11';
+var VERSION = window.FEMAP_VERSION || '7.2.14';
 
 /* v6.9.0: «Фото-слой» (раньше «Вид из космоса») */
 /* v7.0.0: хвосты — яркие, без градиента */
@@ -280,7 +280,7 @@ var LANG = {
   ru: {
     latLabel:'Широта центра', lonLabel:'Долгота центра',
     applyBtn:'▶ Применить центр',
-    gridChk:'Сетка 30°', labelsChk:'Подписи координат',
+    gridChk:'Сетка 30°', contoursChk:'Контуры (берега и границы)', labelsChk:'Подписи координат',
     citiesChk:'🏙 Города и метки', rulerChk:'📏 Линейка расстояний',
     routesChk:'✈ Маршруты рейсов',
     equatorChk:'Экватор', tropicsChk:'Тропики', eclipticChk:'Эклиптика',   // v6.0.0
@@ -361,7 +361,7 @@ var LANG = {
   en: {
     latLabel:'Center Latitude', lonLabel:'Center Longitude',
     applyBtn:'▶ Apply Center',
-    gridChk:'Grid 30°', labelsChk:'Coordinate Labels',
+    gridChk:'Grid 30°', contoursChk:'Outlines (coasts & borders)', labelsChk:'Coordinate Labels',
     citiesChk:'🏙 Cities & Labels', rulerChk:'📏 Distance Ruler',
     routesChk:'✈ Flight Routes',
     equatorChk:'Equator', tropicsChk:'Tropics', eclipticChk:'Ecliptic',   // v6.0.0
@@ -441,7 +441,7 @@ var LANG = {
   de: {
     latLabel:'Breite Mittelpunkt', lonLabel:'Länge Mittelpunkt',
     applyBtn:'▶ Mitte anwenden',
-    gridChk:'Gitter 30°', labelsChk:'Koordinatenbeschriftung',
+    gridChk:'Gitter 30°', contoursChk:'Umrisse (Küsten & Grenzen)', labelsChk:'Koordinatenbeschriftung',
     citiesChk:'🏙 Städte & Labels', rulerChk:'📏 Entfernungslineal',
     routesChk:'✈ Flugrouten',
     equatorChk:'Äquator', tropicsChk:'Wendekreise', eclipticChk:'Ekliptik',   // v6.0.0

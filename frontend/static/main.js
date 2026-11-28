@@ -1026,10 +1026,22 @@ async function init() {
   buildPlanetOpts();
   buildCoordsOpts();   // v6.4.0
 
+  /* v7.2.12: переключатель «Контуры» (берега и границы стран) */
+  function syncContoursChk() {
+    var c = document.getElementById('chk-contours');
+    if (c) c.checked = contoursOn();
+  }
+  syncContoursChk();
+  document.getElementById('chk-contours').addEventListener('change', function(e) {
+    state.showContours = e.target.checked;
+    render();
+  });
+
   /* v6.9.0: вид из космоса */
   document.getElementById('chk-sat').addEventListener('change', function(e) {
     state.showSat = e.target.checked;
     document.getElementById('sat-opts').style.display = e.target.checked ? 'block' : 'none';
+    syncContoursChk();
     render();   // v7.1.4: границы стран скрываются под картинкой
   });
   document.getElementById('chk-sat-night').addEventListener('change', function(e) {
@@ -1317,7 +1329,8 @@ function track(ev, meta) {
     var ref = document.referrer || '';
     try { if (ref && new URL(ref).hostname === location.hostname) ref = ''; } catch (e) { ref = ''; }
     var body = JSON.stringify({
-      ev: ev, meta: meta || '', ref: ref, lang: state.lang, w: window.innerWidth
+      ev: ev, meta: meta || '', ref: ref, lang: state.lang, w: window.innerWidth,
+      tp: navigator.maxTouchPoints || 0   // v7.2.13: отличить iPad в режиме «для ПК» от Mac
     });
     var url = ANALYTICS_URL + '/hit';
     if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' })))) {

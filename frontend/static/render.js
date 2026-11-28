@@ -235,6 +235,11 @@ function buildProjection() {
    РЕНДЕР КАРТЫ
 ═══════════════════════════════════════════════════════════════ */
 
+/** v7.2.12: рисовать ли берега и границы. null = авто (видны, пока фото-слой выключен). */
+function contoursOn() {
+  return state.showContours === null ? !state.showSat : !!state.showContours;
+}
+
 function render() {
   if (!state.svg || !state.projection) return;
 
@@ -254,10 +259,17 @@ function render() {
 
   var lb = state.svg.select('#layer-borders');
   lb.selectAll('*').remove();
-  if (state.borders && !state.showSat) {      // v7.1.7: поверх фото-слоя границ нет
-    lb.selectAll('path').data(state.borders.features).join('path')
-      .attr('d', state.path).attr('fill', 'none')
-      .attr('stroke', COLORS.borders).attr('stroke-width', 0.6);
+  if (contoursOn()) {      // v7.2.12: берега и границы — отдельный переключатель (авто: не поверх фото-слоя)
+    if (state.land) {
+      lb.append('g').selectAll('path').data(state.land.features).join('path')
+        .attr('d', state.path).attr('fill', 'none')
+        .attr('stroke', COLORS.borders).attr('stroke-width', 0.6);
+    }
+    if (state.borders) {
+      lb.append('g').selectAll('path').data(state.borders.features).join('path')
+        .attr('d', state.path).attr('fill', 'none')
+        .attr('stroke', COLORS.borders).attr('stroke-width', 0.6);
+    }
   }
 
   var lg = state.svg.select('#layer-grid');

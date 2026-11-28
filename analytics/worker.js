@@ -1,6 +1,6 @@
 /**
  * Файл    : analytics/worker.js
- * Версия  : 1.0.0
+ * Версия  : 1.2.0 (v7.2.14: + браузер посетителя)
  * Модуль  : Своя статистика посещений FeMap — Cloudflare Worker + D1
  *
  * Бесплатный тариф Cloudflare: 100 000 запросов Worker в сутки,
@@ -8,7 +8,7 @@
  *
  * Эндпоинты:
  *   POST /hit         — приём события от сайта (sendBeacon, text/plain JSON)
- *                       { ev: 'view' | 'on', meta, ref, lang, w }
+ *                       { ev: 'view' | 'on', meta, ref, lang, w, tp }
  *   GET  /stats       — страница статистики (нужен ?key=STATS_KEY)
  *   GET  /stats.json  — те же данные в JSON (?key=…&days=30)
  *   GET  /health      — "ok"
@@ -20,17 +20,46 @@
  *   ALLOWED_ORIGIN  — текст, адрес сайта: https://femap.onrender.com
  *                     (если не задан — принимаются запросы с любого адреса)
  *
- * Приватность: без cookie. IP и User-Agent не хранятся — только хэш
+ * Приватность: без cookie. IP и User-Agent не хранятся (из User-Agent берётся только
+ * грубые названия ОС и браузера: Android / iOS / Windows …, Chrome / Safari …) — только хэш
  * SHA-256(SALT + дата UTC + IP + UA), он меняется каждые сутки, поэтому
  * «уникальные» считаются в пределах одних суток и между днями не связаны.
  * Хранятся: время, дата, хэш, событие, метка слоя, домен источника (без пути),
- * язык интерфейса, тип устройства, код страны (из заголовков Cloudflare).
+ * язык интерфейса, тип устройства, ОС, браузер, код страны (из заголовков Cloudflare).
  */
 
 const EVENTS   = { view: 1, on: 1 };       // допустимые события
 const BOT_RE   = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|wget|python-requests/i;
 
 let ready = null;                          // схема создаётся один раз на инстанс
+
+/** v7.2.13: грубое название ОС по User-Agent (сам UA не хранится). tp — navigator.maxTouchPoints. */
+function osOf(ua, tp) {
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPod/i.test(ua)) return 'iOS (iPhone)';
+  if (/iPad/i.test(ua)) return 'iPadOS';
+  if (/Macintosh|Mac OS X/i.test(ua)) return tp > 1 ? 'iPadOS' : 'macOS';   // iPad в режиме «версия для ПК» маскируется под Mac
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/CrOS/i.test(ua)) return 'ChromeOS';
+  if (/Linux|X11/i.test(ua)) return 'Linux';
+  return 'другая';
+}
+
+/** v7.2.14: семейство браузера по User-Agent (сам UA не хранится). Встроенные браузеры приложений — отдельными строками. */
+function browserOf(ua) {
+  if (/Instagram|FBAN|FBAV|FB_IAB/i.test(ua)) return 'Instagram/Facebook (встроенный)';
+  if (/EdgA|EdgiOS|Edg\//.test(ua)) return 'Edge';
+  if (/OPR\/|OPiOS|Opera|OPT\//.test(ua)) return 'Opera';
+  if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
+  if (/YaBrowser/i.test(ua)) return 'Яндекс Браузер';
+  if (/Vivaldi/i.test(ua)) return 'Vivaldi';
+  if (/Firefox|FxiOS/i.test(ua)) return 'Firefox';
+  if (/Android/i.test(ua) && /; wv\)/.test(ua)) return 'WebView (встроенный)';
+  if (/CriOS|Chrome|Chromium/i.test(ua)) return 'Chrome';
+  if (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua)) return 'WebView (встроенный)';
+  if (/Safari/i.test(ua)) return 'Safari';
+  return 'другой';
+}
 
 function ensureSchema(env) {
   if (!ready) {
@@ -41,7 +70,12 @@ function ensureSchema(env) {
         'vid TEXT NOT NULL, ev TEXT NOT NULL, meta TEXT, ref TEXT, lang TEXT, ' +
         'dev TEXT, country TEXT)'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_hits_day_ev ON hits (day, ev)'),
-    ]).catch(function (e) { ready = null; throw e; });
+    ]).then(function () {
+      // v7.2.13: колонка os для уже существующей базы; «duplicate column» при повторе — нормально
+      return env.DB.prepare('ALTER TABLE hits ADD COLUMN os TEXT').run().catch(function () {});
+    }).then(function () {
+      return env.DB.prepare('ALTER TABLE hits ADD COLUMN br TEXT').run().catch(function () {});   // v7.2.14
+    }).catch(function (e) { ready = null; throw e; });
   }
   return ready;
 }
@@ -109,11 +143,13 @@ async function handleHit(request, env) {
   try { ref = ref ? new URL(ref).hostname : ''; } catch (e) { ref = ''; }
   const dev = (parseInt(b.w, 10) || 0) > 0 && (parseInt(b.w, 10) || 0) < 700 ? 'mobile' : 'desktop';
   const country = clip((request.cf && request.cf.country) || '', 2);
+  const os = osOf(ua, parseInt(b.tp, 10) || 0);
+  const br = browserOf(ua);
 
   await env.DB.prepare(
-    'INSERT INTO hits (ts, day, vid, ev, meta, ref, lang, dev, country) VALUES (?,?,?,?,?,?,?,?,?)')
+    'INSERT INTO hits (ts, day, vid, ev, meta, ref, lang, dev, country, os, br) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
     .bind(Math.floor(now.getTime() / 1000), day, vid, b.ev,
-          clip(b.meta, 60), ref, clip(b.lang, 5), dev, country)
+          clip(b.meta, 60), ref, clip(b.lang, 5), dev, country, os, br)
     .run();
 
   return new Response(null, { status: 204, headers });
@@ -135,12 +171,19 @@ async function collect(env, days) {
     q("SELECT dev AS k, COUNT(*) AS c FROM hits WHERE ev='view' AND day >= ? GROUP BY k ORDER BY c DESC"),
     q("SELECT lang AS k, COUNT(*) AS c FROM hits WHERE ev='view' AND day >= ? GROUP BY k ORDER BY c DESC"),
     q("SELECT meta AS k, COUNT(*) AS c FROM hits WHERE ev='on' AND day >= ? GROUP BY k ORDER BY c DESC LIMIT 20"),
+    q("SELECT CASE WHEN os IS NULL OR os='' THEN '(до 7.2.13: нет данных)' ELSE os END AS k, COUNT(*) AS c FROM hits " +
+      "WHERE ev='view' AND day >= ? GROUP BY k ORDER BY c DESC"),
+    q("SELECT CASE WHEN br IS NULL OR br='' THEN '(нет данных)' ELSE br END AS k, COUNT(*) AS c FROM hits " +
+      "WHERE ev='view' AND day >= ? GROUP BY k ORDER BY c DESC LIMIT 12"),
+    q("SELECT CASE WHEN os IS NULL OR os='' THEN '?' ELSE os END || ' · ' || " +
+      "CASE WHEN br IS NULL OR br='' THEN '?' ELSE br END AS k, COUNT(*) AS c FROM hits " +
+      "WHERE ev='view' AND day >= ? AND br IS NOT NULL AND br != '' GROUP BY k ORDER BY c DESC LIMIT 20"),
   ]);
   const rows = function (i) { return res[i].results || []; };
   return {
     days: days, since: since,
     daily: rows(0), refs: rows(1), countries: rows(2),
-    devices: rows(3), langs: rows(4), layers: rows(5),
+    devices: rows(3), langs: rows(4), layers: rows(5), os: rows(6), browsers: rows(7), osBr: rows(8),
   };
 }
 
@@ -215,6 +258,9 @@ function page(d) {
     table('Источники', d.refs) +
     table('Страны', d.countries, countryName) +
     table('Устройства', d.devices, function (k) { return names[k] || k; }) +
+    table('Операционная система', d.os) +
+    table('Браузер', d.browsers) +
+    table('ОС · браузер', d.osBr) +
     table('Язык интерфейса', d.langs, function (k) { return k || '—'; }) +
     table('Что включают на карте', d.layers, function (k) { return k || '—'; }) +
     '<p class="note">Данные анонимные, без cookie. «Уникальные» считаются в пределах суток (UTC), ' +
