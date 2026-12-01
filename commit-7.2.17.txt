@@ -1,0 +1,17 @@
+7.2.17: слои «Геостационарные спутники» и «Рассвет»
+
+- static/geosat.js (новый): ГСО и Рассвет на карте. Положения — SGP4 (satellite.js)
+  на момент state.astro.date; TLE собирается из орбитальных элементов GP (с контрольной суммой).
+- ГСО: данные из data/geo-sats.json (tools/fetch_geo.py), если файла нет — живая загрузка
+  CelesTrak GROUP=geo и классификация по data/geo-groups.json (группы по операторам/назначению;
+  состояния: работают / наклонная орбита / не управляются, последние выключены по умолчанию).
+- Рассвет: CelesTrak NAME=RASSVET, точки с названиями.
+- Точки одним path на состояние (быстро); названия при зуме k>=3.5; клик ловится общим
+  обработчиком по ближайшей точке (слой с pointer-events:none, щипок зума не страдает).
+- Карточка: название, NORAD, обозначение, группа, состояние, долгота/широта, наклонение,
+  дрейф, возраст элементов (для Рассвета — высота).
+- index.html: чекбоксы chk-geo / chk-rassvet, блок #geo-opts, карточка #geo-card; render.js: слой layer-geo;
+  main.js: geoInit(); config.js: подписи ru/en/de, VERSION 7.2.17; cache-bust ?v=7217.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011cBeafFoG749MEmG554MKf

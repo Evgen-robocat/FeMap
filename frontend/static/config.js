@@ -101,7 +101,7 @@
 
 'use strict';
 
-var VERSION = window.FEMAP_VERSION || '7.2.15';
+var VERSION = window.FEMAP_VERSION || '7.2.17';
 
 /* v6.9.0: «Фото-слой» (раньше «Вид из космоса») */
 /* v7.0.0: хвосты — яркие, без градиента */
@@ -315,7 +315,7 @@ var LANG = {
     trailMinutes:   'мин',        // v5.8.0 — единица для хвоста МКС
     // ── v6.4.0: надписи панели, календарь, координаты, ошибки ───
     sunChk:'☀ Солнце', nightChk:'🌓 День / Ночь', moonChk:'🌙 Луна',
-    planetsChk:'🪐 Планеты', issChk:'🛰 МКС', starsChk:'✦ Звёзды',
+    planetsChk:'🪐 Планеты', issChk:'🛰 МКС', geoChk:'📡 Геостационарные спутники', rassvetChk:'🛰 Рассвет', starsChk:'✦ Звёзды',
     milkywayChk:'🌌 Млечный Путь', zodiacChk:'♈ Созвездия зодиака',
     zodiacHlChk:'подсветка Солнца / Луны / планет', ophiuchusChk:'Змееносец (13-е)',
     yearLbl:'год', prevDay:'← День', nowBtn:'⊙ Сейчас', nextDay:'День →',
@@ -395,7 +395,7 @@ var LANG = {
     trailMinutes:   'min',        // v5.8.0
     // ── v6.4.0 ───────────────────────────────────────────────
     sunChk:'☀ Sun', nightChk:'🌓 Day / Night', moonChk:'🌙 Moon',
-    planetsChk:'🪐 Planets', issChk:'🛰 ISS', starsChk:'✦ Stars',
+    planetsChk:'🪐 Planets', issChk:'🛰 ISS', geoChk:'📡 Geostationary satellites', rassvetChk:'🛰 Rassvet', starsChk:'✦ Stars',
     milkywayChk:'🌌 Milky Way', zodiacChk:'♈ Zodiac constellations',
     zodiacHlChk:'highlight Sun / Moon / planets', ophiuchusChk:'Ophiuchus (13th)',
     yearLbl:'year', prevDay:'← Day', nowBtn:'⊙ Now', nextDay:'Day →',
@@ -475,7 +475,7 @@ var LANG = {
     trailMinutes:   'Min',       // v5.8.0
     // ── v6.4.0 ───────────────────────────────────────────────
     sunChk:'☀ Sonne', nightChk:'🌓 Tag / Nacht', moonChk:'🌙 Mond',
-    planetsChk:'🪐 Planeten', issChk:'🛰 ISS', starsChk:'✦ Sterne',
+    planetsChk:'🪐 Planeten', issChk:'🛰 ISS', geoChk:'📡 Geostationäre Satelliten', rassvetChk:'🛰 Rassvet', starsChk:'✦ Sterne',
     milkywayChk:'🌌 Milchstraße', zodiacChk:'♈ Tierkreis-Sternbilder',
     zodiacHlChk:'Sonne / Mond / Planeten hervorheben', ophiuchusChk:'Schlangenträger (13.)',
     yearLbl:'Jahr', prevDay:'← Tag', nowBtn:'⊙ Jetzt', nextDay:'Tag →',

@@ -1024,6 +1024,7 @@ async function init() {
     });
   });
   buildPlanetOpts();
+  geoInit();           // v7.2.17: ГСО и Рассвет
   buildCoordsOpts();   // v6.4.0
 
   /* v7.2.12: переключатель «Контуры» (берега и границы стран) */

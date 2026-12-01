@@ -1,0 +1,11 @@
+7.2.16: подготовка слоя геостационарных спутников (данные и группы)
+
+- tools/fetch_geo.py: скачивает GEO-орбиты CelesTrak (GP JSON) и по желанию
+  SATCAT, делит спутники на группы по правилам, определяет состояние
+  (работает / наклонная орбита / неуправляемый), пишет
+  frontend/data/geo-sats.json и печатает статистику по группам.
+- frontend/data/geo-groups.json: правила групп (оператор, назначение).
+- Сайт не изменён; версия 7.2.16, cache-bust ?v=7216.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011cBeafFoG749MEmG554MKf

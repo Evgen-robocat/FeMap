@@ -155,7 +155,7 @@ function createSVG() {
   [
     'labels','zlabels','cities','ruler',
     'trail-sun','trail-moon','trail-stars','trail-planets','trail-iss','shadow-mk','observer-mk','mw-mark','season-mk','transit-mk','phase-mk',
-    'sun','moon','planets','iss','stars'
+    'sun','moon','planets','geo','iss','stars'
   ].forEach(function(id) {
     state.svg.append('g').attr('id', 'layer-' + id);
   });
@@ -1834,7 +1834,7 @@ function renderAstro() {
   /* v7.2.3: хвосты (layer-trail-*) не очищаются — это делает renderTrails() через trailSweep() */
 
   /* Очищаем маркерные слои */
-  ['sun','moon','planets','iss','stars'].forEach(function(id) {
+  ['sun','moon','planets','geo','iss','stars'].forEach(function(id) {
     state.svg.select('#layer-' + id).selectAll('*').remove();
   });
 
@@ -1911,6 +1911,8 @@ function renderAstro() {
 
   /* МКС — маркер (v5.8.0) */
   renderIss();
+
+  renderGeo();   // v7.2.17: ГСО и Рассвет (geosat.js)
 
   renderStars();
 }

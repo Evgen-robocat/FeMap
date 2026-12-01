@@ -1,0 +1,135 @@
+[
+ {
+  "id": "weather",
+  "ru": "Метеорологические",
+  "en": "Weather",
+  "de": "Wetter",
+  "re": "METEOSAT|^MSG[- ]|^MTG[- ]|GOES|HIMAWARI|MTSAT|ELEKTRO|FENGYUN|^FY-|GK-2|COMS|INSAT-3D|METOP-SG|ELECTRO-L"
+ },
+ {
+  "id": "nav",
+  "ru": "Навигация и дополнения",
+  "en": "Navigation & augmentation",
+  "de": "Navigation",
+  "re": "BEIDOU|BDS-|QZS|IRNSS|NAVIC|EGNOS|WAAS|GAGAN|MSAS|GALILEO"
+ },
+ {
+  "id": "mil",
+  "ru": "Военные и правительственные",
+  "en": "Military & government",
+  "de": "Militär & Regierung",
+  "re": "^USA[ -]\\d|WGS|MUOS|SBIRS|AEHF|MILSTAR|DSCS|SKYNET|SYRACUSE|SICRAL|ATHENA|GSSAP|NROL|MERCURY|MENTOR|ORION|^DSP|TACSAT|ADVANCED EXTREMELY|FLTSATCOM|^UFO|LEASAT|SATCOM BW|XTAR|COMSATBW|^LUCH-5|LUCH \\(OLYMP|OLYMP-K|^GSAT-7|SPAINSAT|ISRAEL|OFEQ"
+ },
+ {
+  "id": "relay",
+  "ru": "Ретрансляторы (TDRS, EDRS)",
+  "en": "Data relay (TDRS, EDRS)",
+  "de": "Datenrelais",
+  "re": "TDRS|EDRS|SDO|SDRS|DATA RELAY|LUCH-5"
+ },
+ {
+  "id": "ses",
+  "ru": "SES / Astra",
+  "en": "SES / Astra",
+  "de": "SES / Astra",
+  "re": "^ASTRA|^SES-|^SES |^NSS|^AMC-|^NEW SKIES|^O3B|^SIRIUS"
+ },
+ {
+  "id": "eutelsat",
+  "ru": "Eutelsat / Hot Bird",
+  "en": "Eutelsat / Hot Bird",
+  "de": "Eutelsat / Hot Bird",
+  "re": "EUTELSAT|HOT BIRD|HOTBIRD|^KA-SAT|^EUROBIRD|ATLANTIC BIRD|^W\\d[A-Z]? |^WEST"
+ },
+ {
+  "id": "intelsat",
+  "ru": "Intelsat",
+  "en": "Intelsat",
+  "de": "Intelsat",
+  "re": "INTELSAT|^IS-\\d|^GALAXY|^HORIZONS|^PAS-|^TELSTAR"
+ },
+ {
+  "id": "telesat",
+  "ru": "Telesat (Anik, Nimiq)",
+  "en": "Telesat (Anik, Nimiq)",
+  "de": "Telesat",
+  "re": "^ANIK|^NIMIQ|^TELESAT"
+ },
+ {
+  "id": "ru",
+  "ru": "Россия (Ямал, Экспресс и др.)",
+  "en": "Russia (Yamal, Express etc.)",
+  "de": "Russland",
+  "re": "^YAMAL|^EXPRESS|^LUCH|^GORIZONT|^EKRAN|^RADUGA|^BLAGOVESHCHENIE|^KOSMOS|^ARKTIKA|^BONUM|^ARKTIKA"
+ },
+ {
+  "id": "us",
+  "ru": "США (DirecTV, Dish, Sirius, Viasat)",
+  "en": "USA (DirecTV, Dish, Sirius, Viasat)",
+  "de": "USA",
+  "re": "DIRECTV|^DBS-|^ECHOSTAR|^DISH|^EUTELSAT 117|^XM-|^SIRIUSXM|^SPACEWAY|^VIASAT|^JUPITER|^WILDBLUE|^AMERICOM|^TERRESTAR|^SKYTERRA|^HUGHES|^SATMEX|^ECHO|^AMAZONAS|^NIMIQ"
+ },
+ {
+  "id": "hispasat",
+  "ru": "Hispasat / Amazonas",
+  "en": "Hispasat / Amazonas",
+  "de": "Hispasat",
+  "re": "HISPASAT|^AMAZONAS|^SPAINSAT"
+ },
+ {
+  "id": "nordic",
+  "ru": "Thor / Hellas / Nordic",
+  "en": "Thor / Hellas / Nordic",
+  "de": "Thor / Hellas",
+  "re": "^THOR|^HELLAS|^NILESAT|^EUROPE\\*STAR"
+ },
+ {
+  "id": "mideast",
+  "ru": "Ближний Восток и Турция",
+  "en": "Middle East & Turkey",
+  "de": "Naher Osten",
+  "re": "ARABSAT|^BADR|YAHSAT|AL YAH|^ES'HAIL|^ESHAIL|^TURKSAT|^TÜRKSAT|^AMOS|^SPACECOM|^NILESAT|^AZERSPACE|^KAZSAT|^PAKSAT|^ISRAEL"
+ },
+ {
+  "id": "china",
+  "ru": "Китай",
+  "en": "China",
+  "de": "China",
+  "re": "CHINASAT|^ZX-|ZHONGXING|SINOSAT|^APSTAR|^TIANLIAN|^TJS|^SHIJIAN|^TIANTONG|^CHINASAT|^ASIASAT"
+ },
+ {
+  "id": "india",
+  "ru": "Индия (Insat, GSAT)",
+  "en": "India (Insat, GSAT)",
+  "de": "Indien",
+  "re": "^INSAT|^GSAT|^EDUSAT|^HYLAS"
+ },
+ {
+  "id": "jpkr",
+  "ru": "Япония и Корея",
+  "en": "Japan & Korea",
+  "de": "Japan & Korea",
+  "re": "^JCSAT|^SUPERBIRD|^N-STAR|^BSAT|^KOREASAT|^MUGUNGHWA|^SKY PERFECT|^QZS|^LEOS|^SJ-"
+ },
+ {
+  "id": "sea",
+  "ru": "Юго-Восточная Азия",
+  "en": "South-East Asia",
+  "de": "Südostasien",
+  "re": "THAICOM|^MEASAT|^PALAPA|^TELKOM|^ABS-|^VINASAT|^NUSANTARA|^LAOSAT|^BRISAT"
+ },
+ {
+  "id": "mobile",
+  "ru": "Мобильная связь (Inmarsat, Thuraya)",
+  "en": "Mobile (Inmarsat, Thuraya)",
+  "de": "Mobilfunk",
+  "re": "INMARSAT|THURAYA|^OMNISPACE|^ICO |^AMSC|^MSAT|^SKYTERRA|^TERRESTAR"
+ },
+ {
+  "id": "other",
+  "ru": "Прочие",
+  "en": "Other",
+  "de": "Sonstige",
+  "re": ".*"
+ }
+]
