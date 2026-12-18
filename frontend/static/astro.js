@@ -545,12 +545,15 @@ function initStarTrails() {
 function pushTimed(h, lon, lat, t, sampleMs, lenMs, extra, maxPts) {
   var n = h.length;
   if (n && h[n - 1][3]) { h.pop(); n--; }
-  if (n && t < h[n - 1][2]) { h.length = 0; n = 0; h._seq = 0; h._c = null; }
+  if (n && t < h[n - 1][2]) { h.length = 0; n = 0; h._seq = 0; h._c = null; h._stride = 1; }
   if (h._seq === undefined) h._seq = 0;
   /* v7.2.2: [lon, lat, t, head, extra, seq] — seq растёт у зафиксированных точек
      и не меняется при сдвиге окна; по нему хвост режется на куски с кешем path
      (render.js, trailPaths). У «живой головы» seq = номер следующей точки. */
-  if (n === 0 || t - h[n - 1][2] >= sampleMs) h.push([lon, lat, t, 0, extra, h._seq++]);
+  /* v7.2.19: после прореживания бессрочного хвоста шаг записи новых точек увеличивается во столько же раз
+     (h._stride), иначе старая часть при каждом прореживании редела вдвое и превращалась в пару точек
+     с огромными хордами (хвост «разваливался» на полудуги). */
+  if (n === 0 || t - h[n - 1][2] >= sampleMs * (h._stride || 1)) h.push([lon, lat, t, 0, extra, h._seq++]);
   h.push([lon, lat, t, 1, extra, h._seq]);
   var cut = t - lenMs;
   while (h.length > 2 && h[1][2] < cut) h.shift();
@@ -558,8 +561,13 @@ function pushTimed(h, lon, lat, t, sampleMs, lenMs, extra, maxPts) {
 }
 
 /** Текущий потолок точек бессрочного хвоста (снижается автоматически на медленных устройствах). */
-function trailBudget() {
-  return state.astro.trailBudget || TRAIL_UNLIM_MAX;
+function trailBudget(key) {
+  var base = state.astro.trailBudget || TRAIL_UNLIM_MAX;
+  if (!key) return base;
+  /* v7.2.20: быстрым телам (Луна, Меркурий, Венера) — больше точек, медленным — меньше;
+     пол TRAIL_BUDGET_FLOOR (thinTrail не трогает последние TRAIL_UNLIM_KEEP точек). */
+  var w = TRAIL_BUDGET_W[key] || 1;
+  return Math.min(TRAIL_BUDGET_CAP, Math.max(TRAIL_BUDGET_FLOOR, Math.round(base * w)));
 }
 
 var _gapEma = 0, _lastDraw = 0;
@@ -572,7 +580,7 @@ var _gapEma = 0, _lastDraw = 0;
 function trailBudgetTick(now, reset) {
   if (reset) { _gapEma = 0; _lastDraw = 0; return; }
   var T = state.astro.trails;
-  if (!((T.sun.enabled && T.sun.unlimited) || (T.planets.enabled && T.planets.unlimited))) { _gapEma = 0; _lastDraw = now; return; }
+  if (!((T.sun.enabled && T.sun.unlimited) || (T.moon.enabled && T.moon.unlimited) || (T.planets.enabled && T.planets.unlimited))) { _gapEma = 0; _lastDraw = now; return; }
   if (_lastDraw) {
     var g = now - _lastDraw;
     _gapEma = _gapEma ? _gapEma * 0.65 + g * 0.35 : g;
@@ -580,8 +588,9 @@ function trailBudgetTick(now, reset) {
     if (_gapEma > TRAIL_SLOW_MS && b > TRAIL_BUDGET_MIN) {
       b = Math.max(TRAIL_BUDGET_MIN, Math.floor(b * 0.6));
       state.astro.trailBudget = b;
-      var hs = [T.sun.history].concat(Object.keys(T.planets.history).map(function(k) { return T.planets.history[k]; }));
-      hs.forEach(function(h) { while (h.length > b) thinTrail(h); });
+      var hs = [['sun', T.sun.history], ['moon', T.moon.history]].concat(
+        Object.keys(T.planets.history).map(function(k) { return [k, T.planets.history[k]]; }));
+      hs.forEach(function(p) { var h = p[1], lim = trailBudget(p[0]); while (h.length > lim) thinTrail(h); });
       _gapEma = 0;
     }
   }
@@ -595,10 +604,21 @@ function trailBudgetTick(now, reset) {
  */
 function thinTrail(h) {
   var n = h.length, cut = Math.max(0, n - TRAIL_UNLIM_KEEP), w = 0, i;
-  for (i = 0; i < cut; i += 2) h[w++] = h[i];
+  if (cut >= 8) {
+    /* v7.2.20: прореживание по ВРЕМЕНИ, а не «каждая вторая»: оставляем точки не чаще чем раз в dt,
+       где dt = длина старой части / (половина её точек). Шаг по хвосту выравнивается, а не
+       получается 2^k раз реже у самых старых точек. */
+    var dt = (h[cut - 1][2] - h[0][2]) / Math.max(2, Math.floor(cut / 2)), lastT = 0;
+    for (i = 0; i < cut; i++) {
+      if (i === 0 || h[i][2] - lastT >= dt) { h[w++] = h[i]; lastT = h[i][2]; }
+    }
+  } else {
+    for (i = 0; i < cut; i += 2) h[w++] = h[i];
+  }
   for (i = cut; i < n; i++) h[w++] = h[i];
   h.length = w;
   h._c = null;
+  h._stride = (h._stride || 1) * 2;        // v7.2.19: новые точки пишутся реже, чтобы шаг был ровным
 }
 
 /** Обрезает историю до lenMs от последней точки (при смене длины хвоста). */
@@ -617,7 +637,7 @@ function appendTrailPoint(key, lon, lat) {
   if (!trail) return;
   pushTimed(trail.history, lon, lat, state.astro.date.getTime(),
             TRAIL_SAMPLE_MS.sunMoon, trail.unlimited ? Infinity : trail.days * 86400000,
-            undefined, trail.unlimited ? trailBudget() : 0);
+            undefined, trail.unlimited ? trailBudget(key) : 0);
 }
 
 /** Добавляет точку в историю конкретной звезды. */
@@ -667,7 +687,7 @@ function appendPlanetTrailPoint(key, lon, lat) {
   pushTimed(trail.history[key], lon, lat, state.astro.date.getTime(),
             TRAIL_SAMPLE_MS.planets, trail.unlimited ? Infinity : trail.days * 86400000,
             isRetrograde(key, state.astro.date) ? 1 : 0,
-            trail.unlimited ? trailBudget() : 0);
+            trail.unlimited ? trailBudget(key) : 0);
 }
 
 /** Добавляет точку в историю хвоста МКС. (v5.8.0) */
@@ -895,6 +915,9 @@ function astroPlayMode(mode) {
       return;
     }
     var k = Math.min(ANIM_CATCHUP_MAX, Math.max(1, Math.floor((acc + 6) / ANIM_INTERVAL_MS)));
+    /* v7.2.18: звёздные сутки ×N — за кадр N шагов, промежуточные точки хвостов дописываются без
+       перерисовки (как при «догоне»); догон при N>1 не делаем — кадров не копим. */
+    if (mode === 'sidereal' && state.astro.sidMul > 1) k = state.astro.sidMul;
     acc = 0;
     for (var i = 0; i < k; i++) {
       setAstroDate(new Date(state.astro.date.getTime() + ANIM_STEP[mode]), false, i < k - 1);
@@ -990,11 +1013,18 @@ function updatePlayButtons() {
     btn.style.borderColor = active ? '#3ab4ff' : '';
   });
 
+  var bm = document.getElementById('btn-sid-mul');          // v7.2.18
+  if (bm) {
+    bm.textContent = '×' + state.astro.sidMul;
+    bm.style.borderColor = state.astro.sidMul > 1 ? '#3ab4ff' : '';
+    bm.style.background  = state.astro.sidMul > 1 ? '#1a5a8a' : '';
+  }
+
   /* ── Подсказка режима ─────────────────────────────────────── */
   var hint = document.getElementById('astro-mode-hint');
   if (hint) {
     if (playing && mode === 'day')            hint.textContent = L.modeDay || '';
-    else if (playing && mode === 'sidereal')  hint.textContent = L.modeSidereal || '';
+    else if (playing && mode === 'sidereal')  hint.textContent = (L.modeSidereal || '') + (state.astro.sidMul > 1 ? '  ×' + state.astro.sidMul : '');
     else                                      hint.textContent = '';
   }
 }

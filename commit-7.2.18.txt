@@ -1,0 +1,12 @@
+7.2.18: множитель звёздных суток x1/x10/x30/x100
+
+- Новая кнопка #btn-sid-mul рядом с «▶ ☆сут»: по нажатию x1 -> x10 -> x30 -> x100 -> x1,
+  меняется на ходу (читается каждый кадр).
+- astro.js: в режиме 'sidereal' при множителе N за кадр делается N шагов по 23ч 56м 4с;
+  промежуточные точки хвостов всех тел дописываются без перерисовки (как при догоне),
+  перерисовывается только последний шаг. Догон при N>1 отключён.
+- Подсказка режима показывает множитель; i18n sidMulTitle (ru/en/de); SID_MULS в config.js;
+  state.astro.sidMul; VERSION 7.2.18, cache-bust ?v=7218.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011cBeafFoG749MEmG554MKf

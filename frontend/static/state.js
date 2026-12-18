@@ -164,6 +164,7 @@ var state = {
     zodiacStars:     true,   // v6.1.0 — звёзды и фигуры созвездий зодиака
 
     date:        new Date(),   // текущий момент времени для расчётов
+    sidMul:      1,            // v7.2.18: множитель звёздных суток (SID_MULS)
     playing:     false,
     playMode:    null,         // null | 'speed' | 'day' | 'sidereal'
     timer:       null,         // id от setInterval

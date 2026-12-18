@@ -1181,6 +1181,12 @@ async function init() {
   document.getElementById('btn-play-sidereal').addEventListener('click', function() {
     astroPlayMode('sidereal');
   });
+  /* v7.2.18: множитель звёздных суток ×1 → ×10 → ×30 → ×100 → ×1 (меняется на ходу) */
+  document.getElementById('btn-sid-mul').addEventListener('click', function() {
+    var i = SID_MULS.indexOf(state.astro.sidMul);
+    state.astro.sidMul = SID_MULS[(i + 1) % SID_MULS.length];
+    updatePlayButtons();
+  });
 
   /* ── Пресеты координат ───────────────────────────────────── */
   document.querySelectorAll('.btn-preset').forEach(function(btn) {

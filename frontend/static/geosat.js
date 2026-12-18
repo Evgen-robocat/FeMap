@@ -1,6 +1,6 @@
 /**
  * Файл    : frontend/static/geosat.js
- * Версия  : 1.0.0 (7.2.17)
+ * Версия  : 1.1.1 (7.2.22)
  * Назначение: слой «📡 Геостационарные спутники» и «🛰 Рассвет» на карте.
  *
  * Данные ГСО:
@@ -22,6 +22,7 @@ var GEO_SIDEREAL_MM   = 1.00273791;
 
 var GEO = {
   on: false,                       // чекбокс «Геостационарные»
+  eights: true,                    // v7.2.21: суточные восьмёрки наклонных спутников при приближении
   st: { work: true, incl: true, dead: false },   // какие состояния показывать
   grp: {},                         // id группы -> показывать
   groups: [],                      // [{id,ru,en,de}]
@@ -36,6 +37,7 @@ var GEO_COL = { work: '#ffd24a', incl: '#ff9f43', dead: '#8b97a8', ras: '#4dd0ff
 
 var GEO_T = {
   ru: {
+    eights: 'восьмёрки наклонных (при приближении)',
     stW: 'работают', stI: 'наклонная орбита', stD: 'не управляются',
     all: 'все группы', none: 'снять все', loading: 'Загружаю данные…', err: 'Не удалось загрузить данные: ',
     shown: 'на карте', of: 'из', age: 'Элементы орбит', src: 'источник',
@@ -47,6 +49,7 @@ var GEO_T = {
     ras: 'Рассвет',
   },
   en: {
+    eights: 'figure-eights of inclined (when zoomed)',
     stW: 'operational', stI: 'inclined orbit', stD: 'uncontrolled',
     all: 'all groups', none: 'clear all', loading: 'Loading data…', err: 'Could not load data: ',
     shown: 'shown', of: 'of', age: 'Orbital elements', src: 'source',
@@ -58,6 +61,7 @@ var GEO_T = {
     ras: 'Rassvet',
   },
   de: {
+    eights: 'Achten geneigter Bahnen (beim Zoomen)',
     stW: 'aktiv', stI: 'geneigte Bahn', stD: 'unkontrolliert',
     all: 'alle Gruppen', none: 'alle abwählen', loading: 'Lade Daten…', err: 'Daten nicht ladbar: ',
     shown: 'angezeigt', of: 'von', age: 'Bahnelemente', src: 'Quelle',
@@ -112,7 +116,9 @@ function geoTle(r) {
   while (intl.length < 8) intl += ' ';
   var md = Math.max(-0.99999999, Math.min(0.99999999, +r.md || 0));
   var ndot = (md < 0 ? '-' : ' ') + Math.abs(md).toFixed(8).slice(1);
-  var id5 = geoPad(r.id, 5, '0');
+  /* v7.2.22: в TLE на номер NORAD пять колонок; у новых объектов номер шестизначный (100086, 101565),
+     из-за него колонки съезжали и SGP4 падал. Номер для расчёта не нужен — берём последние 5 цифр. */
+  var id5 = geoPad((+r.id || 0) % 100000, 5, '0');
   var l1 = '1 ' + id5 + 'U ' + intl + ' ' + epoch + ' ' + ndot + ' ' + ' 00000-0' + ' ' +
            geoExpField(+r.bs) + ' 0 ' + ' 999';
   var l2 = '2 ' + id5 + ' ' + geoPad((+r.i).toFixed(4), 8) + ' ' + geoPad((+r.o).toFixed(4), 8) + ' ' +
@@ -246,6 +252,35 @@ function geoPos(s, date) {
   return p;
 }
 
+/** Суточный след субточки: ±12 ч от date, шаг 30 мин (кеш на 30-минутный ключ). */
+function geoTrack(s, date) {
+  var key = Math.floor(date.getTime() / 1800000);
+  if (s._tk === key && s._tr) return s._tr;
+  var t0 = date.getTime() - 12 * 3600000, out = [];
+  for (var j = 0; j <= 48; j++) {
+    try {
+      var d = new Date(t0 + j * 1800000);
+      var pv = satellite.propagate(s.rec, d);
+      if (!pv || !pv.position) continue;
+      var g = satellite.eciToGeodetic(pv.position, satellite.gstime(d));
+      out.push([satellite.degreesLong(g.longitude), satellite.degreesLat(g.latitude)]);
+    } catch (e) { /* пропускаем точку */ }
+  }
+  s._tk = key; s._tr = out;
+  return out;
+}
+
+function geoTrackPath(pts, tr) {
+  var d = '';
+  for (var k = 0; k < pts.length; k++) {
+    var p = state.projection([pts[k][0], pts[k][1]]);
+    if (!p) continue;
+    var q = tr.apply(p);
+    d += (d ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1);
+  }
+  return d;
+}
+
 /* ═══════════════ Рисование ═══════════════ */
 
 function renderGeo() {
@@ -292,6 +327,28 @@ function renderGeo() {
     GEO.ras.sats.forEach(function(s) { add(null, s, true); });
   }
 
+  /* восьмёрки: выбранный (карточка) — всегда; наклонные (i >= 1°) в кадре — при приближении */
+  if (wantG && GEO.loaded) {
+    var drawn = {};
+    var drawEight = function(s, bold) {
+      if (drawn[s.id]) return; drawn[s.id] = 1;
+      var d = geoTrackPath(geoTrack(s, date), tr);
+      if (!d) return;
+      layer.append('path').attr('d', d).attr('fill', 'none')
+        .attr('stroke', GEO_COL[s.st] || '#ffd24a').attr('stroke-opacity', bold ? 0.95 : 0.5)
+        .attr('stroke-width', bold ? 1.8 : 1).attr('pointer-events', 'none');
+    };
+    if (GEO.card != null) {
+      GEO.sats.forEach(function(s) { if (s.id === GEO.card) drawEight(s, true); });
+    }
+    if (GEO.eights && k >= 3) {
+      var cnt = 0;
+      GEO.hit.forEach(function(h) {
+        if (!h.ras && h.s.i >= 1 && cnt < 60) { drawEight(h.s, false); cnt++; }
+      });
+    }
+  }
+
   ['dead', 'incl', 'work', 'ras'].forEach(function(st) {
     if (!paths[st].length) return;
     layer.append('path').attr('d', paths[st].join(''))
@@ -314,7 +371,9 @@ function renderGeo() {
 function geoHideCard() {
   var c = document.getElementById('geo-card');
   if (c) c.style.display = 'none';
+  var had = GEO.card != null;
   GEO.card = null;
+  if (had) renderGeo();            // убрать восьмёрку выбранного
 }
 
 function geoShowCard(h) {
@@ -351,6 +410,7 @@ function geoShowCard(h) {
   var x = document.getElementById('geo-card-x');
   if (x) x.onclick = function(ev) { ev.stopPropagation(); geoHideCard(); };
   GEO.card = s.id;
+  renderGeo();                       // нарисовать восьмёрку выбранного
 }
 
 function geoOnMapClick(ev) {
@@ -384,6 +444,7 @@ function geoBuildUi() {
   h += '<div>' + geoChkHtml('geo-st-work', GEO.st.work, '● ' + T.stW) +
        geoChkHtml('geo-st-incl', GEO.st.incl, '● ' + T.stI) +
        geoChkHtml('geo-st-dead', GEO.st.dead, '● ' + T.stD) + '</div>';
+  h += geoChkHtml('geo-eights', GEO.eights, '∞ ' + T.eights);
   h += '<div style="margin:4px 0;font-size:12px;"><a href="#" id="geo-all">' + geoEsc(T.all) +
        '</a> · <a href="#" id="geo-none">' + geoEsc(T.none) + '</a></div>';
   GEO.groups.forEach(function(g) {
@@ -396,6 +457,7 @@ function geoBuildUi() {
   ['work', 'incl', 'dead'].forEach(function(k) {
     wire('geo-st-' + k, function(e) { GEO.st[k] = e.target.checked; renderGeo(); });
   });
+  wire('geo-eights', function(e) { GEO.eights = e.target.checked; renderGeo(); });
   GEO.groups.forEach(function(g) {
     wire('geo-g-' + g.id, function(e) { GEO.grp[g.id] = e.target.checked; renderGeo(); });
   });

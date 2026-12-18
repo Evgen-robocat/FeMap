@@ -101,7 +101,7 @@
 
 'use strict';
 
-var VERSION = window.FEMAP_VERSION || '7.2.17';
+var VERSION = window.FEMAP_VERSION || '7.2.22';
 
 /* v6.9.0: «Фото-слой» (раньше «Вид из космоса») */
 /* v7.0.0: хвосты — яркие, без градиента */
@@ -322,7 +322,7 @@ var LANG = {
     speedLbl:'×скор',
     playHourTitle:'Суточная анимация: шаг 1 час',
     playDayTitle:'Годовая анимация: шаг 1 сутки',
-    playSidTitle:'Звёздные сутки: шаг 23ч 56м 4с',
+    playSidTitle:'Звёздные сутки: шаг 23ч 56м 4с', sidMulTitle:'Ускорение звёздных суток: ×1 / ×10 / ×30 / ×100 (нажимайте для смены)',
     playIssTitle:'МКС: шаг 1 мин × скорость',
     coordsTitle:'📍 Координаты тел',
     bodySun:'Солнце', bodyMoon:'Луна', bodyIss:'МКС',
@@ -402,7 +402,7 @@ var LANG = {
     speedLbl:'×speed',
     playHourTitle:'Daily animation: step 1 hour',
     playDayTitle:'Annual animation: step 1 day',
-    playSidTitle:'Sidereal day: step 23h 56m 4s',
+    playSidTitle:'Sidereal day: step 23h 56m 4s', sidMulTitle:'Sidereal-day speed-up: ×1 / ×10 / ×30 / ×100 (tap to change)',
     playIssTitle:'ISS: step 1 min × speed',
     coordsTitle:'📍 Body coordinates',
     bodySun:'Sun', bodyMoon:'Moon', bodyIss:'ISS',
@@ -482,7 +482,7 @@ var LANG = {
     speedLbl:'×Tempo',
     playHourTitle:'Tagesanimation: Schritt 1 Stunde',
     playDayTitle:'Jahresanimation: Schritt 1 Tag',
-    playSidTitle:'Sterntag: Schritt 23h 56m 4s',
+    playSidTitle:'Sterntag: Schritt 23h 56m 4s', sidMulTitle:'Sterntag-Beschleunigung: ×1 / ×10 / ×30 / ×100 (zum Wechseln tippen)',
     playIssTitle:'ISS: Schritt 1 Min × Tempo',
     coordsTitle:'📍 Koordinaten der Körper',
     bodySun:'Sonne', bodyMoon:'Mond', bodyIss:'ISS',
@@ -695,6 +695,9 @@ var ANIM_STEP = {
   // dt * state.astro.speed при каждом тике (astro.js, режим speed)
 };
 
+/* v7.2.18: множители звёздных суток (шагов за кадр; промежуточные точки хвостов дописываются) */
+var SID_MULS = [1, 10, 30, 100];
+
 /* Интервал между кадрами анимации (мс) */
 var ANIM_INTERVAL_MS = 80;
 
@@ -710,6 +713,10 @@ var ZOOM_MAX = 150;
    TRAIL_BUDGET_MIN (state.astro.trailBudget). */
 var TRAIL_UNLIM_MAX  = 6000;
 var TRAIL_UNLIM_KEEP = 256;
+/* v7.2.20: потолок точек у каждого тела свой = базовый потолок × вес (быстрые петли — больше точек) */
+var TRAIL_BUDGET_W = { moon: 6, Mercury: 3, Venus: 1.5, sun: 1, Mars: 1, Jupiter: 0.6, Saturn: 0.5, Uranus: 0.4, Neptune: 0.4 };
+var TRAIL_BUDGET_FLOOR = 400;      // не ниже (thinTrail не трогает последние TRAIL_UNLIM_KEEP точек)
+var TRAIL_BUDGET_CAP   = 9000;     // не выше (память/отрисовка)
 var TRAIL_BUDGET_MIN  = 700;    // ниже авто-прореживание не опускается
 var TRAIL_SLOW_MS      = 150;    // средний интервал между кадрами, при котором потолок точек уменьшается (×0.7)
 

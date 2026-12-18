@@ -2,6 +2,11 @@
 <!--
   Файл    : frontend/index.html
   Версия  : 1.15.0 (HTML_V=18)
+  Изменения 7.2.22: cache-bust ?v=7222 (config, geosat) — исправлены спутники с шестизначным номером NORAD (Рассвет партии 2 и 3 не рисовались).
+  Изменения 7.2.21: cache-bust ?v=7221 (config, geosat) — суточные «восьмёрки» геостационарных спутников (выбранный всегда, наклонные при приближении).
+  Изменения 7.2.20: cache-bust ?v=7220 (config, astro) — потолок точек бессрочных хвостов свой у каждого тела (Луна/Меркурий/Венера больше, внешние планеты меньше).
+  Изменения 7.2.19: cache-bust ?v=7219 (config, astro) — починено прореживание бессрочных хвостов (хвост рассыпался на полудуги).
+  Изменения 7.2.18: cache-bust ?v=7218 (config, state, astro, main) — множитель звёздных суток ×1/×10/×30/×100 (кнопка рядом с «▶ ☆сут»).
   Изменения 7.2.17: cache-bust ?v=7217 (config, geosat, render, main) — слои «📡 Геостационарные спутники» (группы, состояния, карточка) и «🛰 Рассвет».
   Изменения 7.2.16: cache-bust ?v=7216 (config) — подготовка слоя геостационарных спутников: tools/fetch_geo.py и frontend/data/geo-groups.json; сайт без изменений.
   Изменения 7.2.15: cache-bust ?v=7215 (config) — analytics/wrangler.toml, автодеплой Worker из GitHub; сайт без изменений.
@@ -71,18 +76,18 @@
   <!-- 5. Модули карты — строго в этом порядке:
        config → state → astro → render → main
        Каждый следующий видит глобальные переменные предыдущего -->
-  <script src="/static/config.js?v=7217"></script>
+  <script src="/static/config.js?v=7222"></script>
   <script src="/static/projection.js?v=721"></script>
-  <script src="/static/state.js?v=7212"></script>
-  <script src="/static/astro.js?v=723"></script>
+  <script src="/static/state.js?v=7218"></script>
+  <script src="/static/astro.js?v=7220"></script>
   <script src="/static/satellite.js?v=7211"></script>
-  <script src="/static/geosat.js?v=7217"></script>
+  <script src="/static/geosat.js?v=7222"></script>
   <script src="/static/eclipse.js?v=717"></script>
   <script src="/static/transit.js?v=721"></script>
   <script src="/static/events.js?v=721"></script>
   <script src="/static/phases.js?v=717"></script>
   <script src="/static/render.js?v=7217"></script>
-  <script src="/static/main.js?v=7217"></script>
+  <script src="/static/main.js?v=7218"></script>
 
 </head>
 <body>
@@ -522,6 +527,9 @@
         <button id="btn-play-sidereal" class="btn-preset"
                 style="flex:1; padding:5px 2px; font-size:10px;"
                 data-i18n-title="playSidTitle" title="Звёздные сутки: шаг 23ч 56м 4с">▶ ☆сут</button>
+        <button id="btn-sid-mul"       class="btn-preset"
+                style="flex:0 0 40px; padding:5px 2px; font-size:10px;"
+                data-i18n-title="sidMulTitle" title="Ускорение звёздных суток">×1</button>
       </div>
 
       <!-- Созвездия, в которых находятся показанные тела (v6.0.0);
